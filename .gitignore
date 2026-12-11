@@ -4,6 +4,8 @@
 /arxiv/tests/parse_test
 /sift/sift
 /sift/tests/*_test
+/notes/notes
+/notes/tests/*_test
 *.db
 *.db-wal
 *.db-shm
