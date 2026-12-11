@@ -13,6 +13,13 @@
 
 namespace {
 
+std::string trim(const std::string& s) {
+    auto ws = [](unsigned char c) { return std::isspace(c) != 0; };
+    auto b = std::find_if_not(s.begin(), s.end(), ws);
+    auto e = std::find_if_not(s.rbegin(), s.rend(), ws).base();
+    return b < e ? std::string(b, e) : std::string();
+}
+
 std::string collapse(const std::string& s) {
     std::string out;
     bool ws = false;
@@ -118,6 +125,16 @@ bool isFieldPrefix(const std::string& tok) {
     return false;
 }
 
+bool isExplicit(const std::string& query) {
+    std::istringstream in(query);
+    std::string tok;
+    while (in >> tok) {
+        if (isFieldPrefix(tok) || tok == "AND" || tok == "OR" || tok == "NOT")
+            return true;
+    }
+    return false;
+}
+
 }  // namespace
 
 namespace arxiv {
@@ -139,27 +156,40 @@ std::string urlEncode(const std::string& s) {
 }
 
 std::string buildQueryUrl(const std::string& query, int start, int maxResults, SortBy sortBy) {
+    std::string tail = "&start=" + std::to_string(start) +
+                       "&max_results=" + std::to_string(maxResults) +
+                       "&sortBy=" + sortName(sortBy) + "&sortOrder=descending";
+    if (!isExplicit(query)) {
+        std::string phrase = trim(query);
+        if (phrase.empty())
+            phrase = "*";
+        return "https://export.arxiv.org/api/query?search_query=all:" + urlEncode('"' + phrase + '"') + tail;
+    }
     std::istringstream in(query);
     std::string tok, expr;
     bool first = true;
+    bool prevOperator = true;
     while (in >> tok) {
+        const bool op = tok == "AND" || tok == "OR" || tok == "NOT";
         std::string term;
-        if (isFieldPrefix(tok)) {
+        if (op)
+            term = tok;
+        else if (isFieldPrefix(tok)) {
             auto colon = tok.find(':');
             term = tok.substr(0, colon + 1) + urlEncode(tok.substr(colon + 1));
         } else
             term = "all:" + urlEncode(tok);
-        if (!first)
+        if (!first && !prevOperator && !op)
             expr += "+AND+";
+        else if (!first && op)
+            expr += "+";
         expr += term;
         first = false;
+        prevOperator = op;
     }
     if (expr.empty())
         expr = "all:%2A";
-    return "https://export.arxiv.org/api/query?search_query=" + expr +
-           "&start=" + std::to_string(start) +
-           "&max_results=" + std::to_string(maxResults) +
-           "&sortBy=" + sortName(sortBy) + "&sortOrder=descending";
+    return "https://export.arxiv.org/api/query?search_query=" + expr + tail;
 }
 
 std::vector<Paper> parse(const std::string& xml) {
@@ -229,7 +259,24 @@ std::vector<Paper> parse(const std::string& xml) {
 }
 
 std::vector<Paper> search(const std::string& query, int start, int maxResults, SortBy sortBy) {
-    return parse(httpGet(buildQueryUrl(query, start, maxResults, sortBy)));
+    auto papers = parse(httpGet(buildQueryUrl(query, start, maxResults, sortBy)));
+    if (!papers.empty() || isExplicit(query))
+        return papers;
+    // A plain phrase can miss (word order, stop words); retry as any-term.
+    std::istringstream in(query);
+    std::string tok, expr;
+    while (in >> tok) {
+        if (!expr.empty())
+            expr += "+OR+";
+        expr += "all:" + urlEncode(tok);
+    }
+    if (expr.empty())
+        return papers;
+    std::string url = "https://export.arxiv.org/api/query?search_query=" + expr +
+                      "&start=" + std::to_string(start) +
+                      "&max_results=" + std::to_string(maxResults) +
+                      "&sortBy=" + sortName(sortBy) + "&sortOrder=descending";
+    return parse(httpGet(url));
 }
 
 void downloadPdf(const std::string& pdfUrl, const std::string& dest) {

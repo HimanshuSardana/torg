@@ -48,7 +48,7 @@ int main() {
     assert(papers[1].pdfUrl == "https://arxiv.org/pdf/cs/0501001");
 
     auto url = arxiv::buildQueryUrl("quantum error correction", 25, 10, SortBy::SubmittedDate);
-    assert(url.find("search_query=all:quantum+AND+all:error+AND+all:correction") != std::string::npos);
+    assert(url.find("search_query=all:%22quantum+error+correction%22") != std::string::npos);
     assert(url.find("start=25") != std::string::npos);
     assert(url.find("max_results=10") != std::string::npos);
     assert(url.find("sortBy=submittedDate") != std::string::npos);
