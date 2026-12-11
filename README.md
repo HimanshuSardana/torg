@@ -5,6 +5,7 @@ A collection of small terminal UI utilities. Each one is a self-contained C++20/
 ## Utilities
 
 - [arxiv](arxiv/) — search arXiv from the terminal, read abstracts, and download PDFs in place. See [arxiv/README.md](arxiv/README.md).
+- [sift](sift/) — terminal RSS reader and page reader: feeds in local SQLite, articles rendered as styled terminal text, any URL readable on its own. See [sift/README.md](sift/README.md).
 
 ## Usage
 
@@ -19,6 +20,9 @@ Each utility also builds on its own:
 ```sh
 make -C arxiv
 ./arxiv/arxiv quantum error correction
+
+make -C sift
+./sift/sift https://example.com/post
 ```
 
-Shared environment variables use the `TORG_` prefix (see each utility's README). Utilities are independent: no daemon, no shared state, no runtime dependencies between them.
+Environment variables are namespaced per utility (`TORG_*` for arxiv, `SIFT_*` for sift; see each README). Utilities are independent: no daemon, no shared state, no runtime dependencies between them.

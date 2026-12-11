@@ -1,4 +1,4 @@
-APPS := arxiv
+APPS := arxiv sift
 
 .PHONY: all test clean install uninstall
 
