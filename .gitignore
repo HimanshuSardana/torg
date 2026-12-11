@@ -1,0 +1,4 @@
+/torg
+*.o
+*.d
+tests/parse_test
