@@ -400,7 +400,7 @@ void App::drawStatus(int h, int w) {
 
 void App::drawHelp(int h, int w) {
     const std::vector<std::string> lines = {
-        "torg - arXiv search",
+        "arxiv - arXiv search",
         "",
         "  /            search (ti:, au:, abs:, cat: prefixes pass through)",
         "  j k g G      move / scroll the focused pane",

@@ -1,13 +1,13 @@
-# torg
+# arxiv
 
-A terminal arXiv search client, modeled on [sift](~/personal/projects/sift): results on the left, abstract on the right, downloads in place.
+One of the [torg](../README.md) utilities: a terminal arXiv search client, modeled on sift — results on the left, abstract on the right, downloads in place.
 
 ```sh
 make
-./torg                                   # open, then / to search
-./torg quantum error correction          # search on startup
-./torg ti:attention au:vaswani           # arXiv field prefixes pass through
-./torg --download-dir ~/papers           # where PDFs land
+./arxiv                                  # open, then / to search
+./arxiv quantum error correction         # search on startup
+./arxiv ti:attention au:vaswani          # arXiv field prefixes pass through
+./arxiv --download-dir ~/papers          # where PDFs land
 ```
 
 C++20 and ncurses only, plus libcurl and libxml2 (found via `pkg-config`, like sift's Makefile).

@@ -86,7 +86,7 @@ std::string httpGet(const std::string& url, long maxBytes = 16 * 1024 * 1024) {
         throw std::runtime_error("curl init failed");
     std::string body;
     curl_slist* headers = nullptr;
-    headers = curl_slist_append(headers, "User-Agent: torg/1.0 (ncurses arxiv client)");
+    headers = curl_slist_append(headers, "User-Agent: arxiv-tui/1.0 (ncurses arxiv client)");
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writeString);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &body);
@@ -291,7 +291,7 @@ void downloadPdf(const std::string& pdfUrl, const std::string& dest) {
     if (!fp)
         throw std::runtime_error("cannot open " + tmp);
     curl_slist* headers = nullptr;
-    headers = curl_slist_append(headers, "User-Agent: torg/1.0 (ncurses arxiv client)");
+    headers = curl_slist_append(headers, "User-Agent: arxiv-tui/1.0 (ncurses arxiv client)");
     curl_easy_setopt(curl, CURLOPT_URL, pdfUrl.c_str());
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, fp);
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);

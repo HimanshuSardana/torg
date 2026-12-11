@@ -1,4 +1,4 @@
-/torg
 *.o
 *.d
-tests/parse_test
+/arxiv/arxiv
+/arxiv/tests/parse_test
